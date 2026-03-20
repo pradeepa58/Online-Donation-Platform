@@ -1,0 +1,83 @@
+.app-container {
+  width: 100%;
+  min-height: 100vh;
+}
+.page-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: #f5f7fa;
+}
+
+.form-container {
+  width: 350px;
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+/* Common Button Style */
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+/* Register Button */
+.register-btn {
+  background-color: #9333ea;
+  color: white;
+}
+
+.register-btn:hover {
+  background-color: #7e22ce;
+  transform: scale(1.05);
+}
+
+/* Login Button */
+.login-btn {
+  background-color: #16a34a;
+  color: white;
+}
+
+.login-btn:hover {
+  background-color: #15803d;
+  transform: scale(1.05);
+}
+
+/* Create Campaign Button */
+.create-btn {
+  background-color: #2563eb;
+  color: white;
+}
+
+.create-btn:hover {
+  background-color: #1d4ed8;
+  transform: scale(1.05);
+}
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+button {
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+button:hover {
+  box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+}
