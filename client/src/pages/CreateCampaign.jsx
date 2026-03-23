@@ -1,49 +1,69 @@
 import React, { useState } from "react";
 import axios from "axios";
-// import "./CreateCampaign.css";
+import "./CreateCampaign.css";
 
 const CreateCampaign = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [goalAmount, setGoalAmount] = useState("");
+  const [message, setMessage] = useState("");
 
-  // ✅ THIS FUNCTION WAS MISSING
-  const handleCreate = async () => {
-    try {
-      await axios.post("http://localhost:5000/api/campaigns/create", {
+const handleCreate = async () => {
+  if (!title || !description || !goalAmount) {
+    alert("All fields are required ❌");
+    return;
+  }
+
+  try {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      alert("Please login first ❌");
+      return;
+    }
+
+    await axios.post(
+      "http://localhost:5000/api/campaigns/create",
+      {
         title,
         description,
         goalAmount,
-      });
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
 
-      alert("Campaign Created Successfully ✅");
+    alert("Campaign Created Successfully ✅"); // 🔥 changed
 
-      // clear fields
-      setTitle("");
-      setDescription("");
-      setGoalAmount("");
+    // clear fields
+    setTitle("");
+    setDescription("");
+    setGoalAmount("");
 
-    } catch (error) {
-      console.log(error);
-      alert("Creation Failed ❌");
-    }
-  };
+  } catch (error) {
+    alert("Error creating campaign ❌");
+  }
+};
 
   return (
-    <div className="page-container">
-      <div className="form-container">
+    <div className="card-container">
+      <div className="card">
         <h2>Create Campaign</h2>
+
+        {message && <p className="message">{message}</p>}
 
         <input
           type="text"
-          placeholder="Title"
+          placeholder="Campaign Title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
 
-        <input
-          type="text"
-          placeholder="Description"
+        <textarea
+          placeholder="Campaign Description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
@@ -55,7 +75,7 @@ const CreateCampaign = () => {
           onChange={(e) => setGoalAmount(e.target.value)}
         />
 
-        <button className="create-btn" onClick={handleCreate}>Create</button>
+        <button onClick={handleCreate}>Create Campaign</button>
       </div>
     </div>
   );

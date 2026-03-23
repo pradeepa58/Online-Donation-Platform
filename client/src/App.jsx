@@ -7,24 +7,20 @@ import Login from "./pages/Login";
 import CreateCampaign from "./pages/CreateCampaign";
 import "./App.css";
 
-function App(){
-
-  return(
-
+function App() {
+  return (
     <BrowserRouter>
-      <Navbar />
+      <div className="app-wrapper">  {/* ✅ ADD THIS */}
+        <Navbar />
 
-      <Routes>
-        
-        <Route path="/" element={<Home/>}/>
-        <Route path="/register" element={<Register/>}/>
-        <Route path="/login" element={<Login/>}/>
-        <Route path="/create" element={<CreateCampaign />} />
-
-      </Routes>
-
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/create" element={<CreateCampaign />} />
+        </Routes>
+      </div>
     </BrowserRouter>
-
   );
 }
 export default App;

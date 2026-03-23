@@ -1,29 +1,20 @@
 import mongoose from "mongoose";
 
 const campaignSchema = new mongoose.Schema({
+  title: String,
+  description: String,
+  goalAmount: Number,
 
-  title:{
-    type:String,
-    required:true
+  collectedAmount: {
+    type: Number,
+    default: 0,
   },
 
-  description:{
-    type:String,
-    required:true
+  // 🔐 Link user
+  createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
   },
-
-  goalAmount:{
-    type:Number,
-    required:true
-  },
-
-  createdAt:{
-    type:Date,
-    default:Date.now
-  }
-
 });
 
-const Campaign = mongoose.model("Campaign",campaignSchema);
-
-export default Campaign;
+export default mongoose.model("Campaign", campaignSchema);

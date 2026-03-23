@@ -4,14 +4,18 @@ import "./Home.css";
 
 const Home = () => {
   const [campaigns, setCampaigns] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  // Fetch campaigns
+  // ✅ Fetch campaigns
   const fetchCampaigns = async () => {
     try {
+      setLoading(true);
       const res = await axios.get("http://localhost:5000/api/campaigns");
       setCampaigns(res.data);
     } catch (error) {
-      console.log(error);
+      console.log("Error fetching campaigns:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -19,18 +23,26 @@ const Home = () => {
     fetchCampaigns();
   }, []);
 
-  // ✅ Calculate Progress
+  // ✅ Progress calculation
   const calculateProgress = (collected, goal) => {
+    if (!goal || goal === 0) return 0;
     return Math.min((collected / goal) * 100, 100);
   };
 
-  // Handle Donate
+  // ✅ Donate function (FIXED)
   const handleDonate = async (campaignId) => {
     try {
-      const amount = prompt("Enter donation amount");
+      const input = prompt("Enter donation amount");
 
-      if (!amount || amount <= 0) {
-        alert("Enter valid amount");
+      if (!input) {
+        alert("Donation cancelled");
+        return;
+      }
+
+      const amount = Number(input); // 🔥 FIX
+
+      if (isNaN(amount) || amount <= 0) {
+        alert("Enter valid amount ❌");
         return;
       }
 
@@ -41,9 +53,11 @@ const Home = () => {
 
       alert("Donation Successful ✅");
 
-      fetchCampaigns(); // refresh data
+      // Refresh campaigns
+      fetchCampaigns();
+
     } catch (error) {
-      console.log(error);
+      console.log("Donation Error:", error.response?.data || error.message);
       alert("Donation Failed ❌");
     }
   };
@@ -52,43 +66,51 @@ const Home = () => {
     <div className="home-container">
       <h1 className="home-title">Donation Platform</h1>
 
-      {campaigns.length === 0 ? (
+      {loading ? (
+        <p>Loading campaigns...</p>
+      ) : campaigns.length === 0 ? (
         <p>No campaigns available</p>
       ) : (
         <div className="campaign-list">
-          {campaigns.map((c) => (
-            <div key={c._id} className="campaign-card">
-              <h2>{c.title}</h2>
-              <p>{c.description}</p>
+          {campaigns.map((c) => {
+            const progress = calculateProgress(
+              c.collectedAmount || 0,
+              c.goalAmount
+            );
 
-              <p><b>Goal:</b> ₹{c.goalAmount}</p>
-              <p><b>Collected:</b> ₹{c.collectedAmount || 0}</p>
+            return (
+              <div key={c._id} className="campaign-card">
+                
+                {/* Title */}
+                <h2>{c.title || "No Title"}</h2>
 
-              {/* ✅ Progress Bar */}
-              <div className="progress-bar">
-                <div
-                  className="progress"
-                  style={{
-                    width: `${calculateProgress(
-                      c.collectedAmount || 0,
-                      c.goalAmount
-                    )}%`,
-                  }}
-                ></div>
+                {/* Description */}
+                <p>{c.description || "No Description"}</p>
+
+                {/* Goal */}
+                <p><b>Goal:</b> ₹{c.goalAmount}</p>
+
+                {/* Collected */}
+                <p><b>Collected:</b> ₹{c.collectedAmount || 0}</p>
+
+                {/* Progress Bar */}
+                <div className="progress-bar">
+                  <div
+                    className="progress"
+                    style={{ width: `${progress}%` }}
+                  ></div>
+                </div>
+
+                <p>{Math.floor(progress)}% Funded</p>
+
+                {/* Donate Button */}
+                <button onClick={() => handleDonate(c._id)}>
+                  Donate
+                </button>
+
               </div>
-
-              {/* ✅ Percentage */}
-              <p>
-                {Math.floor(
-                  calculateProgress(c.collectedAmount || 0, c.goalAmount)
-                )}% Funded
-              </p>
-
-              <button onClick={() => handleDonate(c._id)}>
-                Donate
-              </button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

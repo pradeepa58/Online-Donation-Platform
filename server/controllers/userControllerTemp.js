@@ -1,110 +1,34 @@
 import User from "../models/user.js";
-export const loginUser = async (req,res)=>{
-  try{
+import jwt from "jsonwebtoken";
 
-    const {email,password} = req.body;
-
-    const user = await User.findOne({email});
-
-    if(!user){
-      return res.status(400).json({message:"User not found"});
-    }
-
-    if(user.password !== password){
-      return res.status(400).json({message:"Invalid password"});
-    }
-
-    res.json({message:"Login successful",user});
-
-  }catch(error){
-    res.status(500).json({error:error.message});
-  }
-};
-
-// REGISTER USER (POST)
+// REGISTER
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const user = await User.create(req.body);
+    res.json({ message: "User Registered", user });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
 
-    const userExists = await User.findOne({ email });
+// LOGIN
+export const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
 
-    if (userExists) {
-      return res.status(400).json({ message: "User already exists" });
+    const user = await User.findOne({ email });
+
+    if (!user || user.password !== password) {
+      return res.status(400).json({ message: "Invalid credentials" });
     }
 
-    const user = new User({
-      name,
-      email,
-      password
-    });
-
-    await user.save();
-
-    res.json({ message: "User Registered Successfully", user });
-
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-
-// GET ALL USERS (GET)
-export const getUsers = async (req, res) => {
-  try {
-
-    const users = await User.find();
-
-    res.json(users);
-
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-
-// UPDATE USER (PUT)
-export const updateUser = async (req, res) => {
-  try {
-
-    const { id } = req.params;
-    const { name, email, password } = req.body;
-
-    const updatedUser = await User.findByIdAndUpdate(
-      id,
-      { name, email, password },
-      { new: true }
+    const token = jwt.sign(
+      { userId: user._id },
+      "secretkey",
+      { expiresIn: "1d" }
     );
 
-    if (!updatedUser) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    res.json({
-      message: "User updated successfully",
-      user: updatedUser
-    });
-
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-
-// DELETE USER (DELETE)
-export const deleteUser = async (req, res) => {
-  try {
-
-    const { id } = req.params;
-
-    const deletedUser = await User.findByIdAndDelete(id);
-
-    if (!deletedUser) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    res.json({
-      message: "User deleted successfully"
-    });
+    res.json({ message: "Login Success", token });
 
   } catch (error) {
     res.status(500).json({ error: error.message });

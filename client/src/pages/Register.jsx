@@ -29,8 +29,8 @@ const Register = () => {
   };
 
   return (
-    <div className="page-container">
-      <div className="form-container">
+    <div className="register-container">
+      <div className="register-form">
         <h2>Register</h2>
 
         <input

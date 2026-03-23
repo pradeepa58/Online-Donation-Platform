@@ -1,37 +1,26 @@
 import Campaign from "../models/campaign.js";
 
-export const createCampaign = async(req,res)=>{
+// CREATE (Protected)
+export const createCampaign = async (req, res) => {
+  try {
+    const { title, description, goalAmount } = req.body;
 
-  try{
-
-    const {title,description,goalAmount} = req.body;
-
-    const campaign = new Campaign({
+    const campaign = await Campaign.create({
       title,
       description,
-      goalAmount
+      goalAmount,
+      createdBy: req.userId, // 🔐 from token
     });
 
-    await campaign.save();
+    res.json({ message: "Campaign created", campaign });
 
-    res.json({message:"Campaign created successfully"});
-
-  }catch(error){
-    res.status(500).json({error:error.message});
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
-
 };
 
-export const getCampaigns = async(req,res)=>{
-
-  try{
-
-    const campaigns = await Campaign.find();
-
-    res.json(campaigns);
-
-  }catch(error){
-    res.status(500).json({error:error.message});
-  }
-
+// GET
+export const getCampaigns = async (req, res) => {
+  const campaigns = await Campaign.find().populate("createdBy", "name");
+  res.json(campaigns);
 };

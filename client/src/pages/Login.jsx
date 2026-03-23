@@ -1,41 +1,65 @@
+import React, { useState } from "react";
 import axios from "axios";
-import { useState } from "react";
+import "./Login.css";
 
-function Login(){
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
 
-  const [email,setEmail] = useState("");
-  const [password,setPassword] = useState("");
+  const handleLogin = async () => {
+  if (!email || !password) {
+    alert("All fields are required ❌");
+    return;
+  }
 
-  const handleLogin = async (e)=>{
-    e.preventDefault();
+  try {
+    const res = await axios.post(
+      "http://localhost:5000/api/users/login",
+      {
+        email,
+        password,
+      }
+    );
 
-    try{
+    // Save token
+    localStorage.setItem("token", res.data.token);
 
-      const res = await axios.post(
-        "http://localhost:5000/api/users/login",
-        { email, password }
-      );
+    alert("Login successful ✅"); // 🔥 changed
 
-      alert(res.data.message);
+    // Optional redirect
+    // window.location.href = "/home";
 
-    }catch(error){
-      console.log(error);
-      alert("Login failed");
-    }
-  };
+  } catch (error) {
+    alert("Invalid credentials ❌");
+  }
+};
 
   return (
-  <div className="page-container">
-    <div className="form-container">
-      <h2>Login</h2>
+    <div className="login-container">
+      <div className="login-card">
+        <h2>Login</h2>
 
-      <input type="email" placeholder="Email" />
-      <input type="password" placeholder="Password" />
+        {message && <p className="message">{message}</p>}
 
-      <button className="login-btn" onClick={handleLogin}>Login</button>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+
+        <button onClick={handleLogin}>Login</button>
+      </div>
     </div>
-  </div>
-);
-}
+  );
+};
 
 export default Login;

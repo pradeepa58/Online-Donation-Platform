@@ -1,8 +1,9 @@
 import express from "express";
-import { donate } from "../controllers/donationcontroller.js";
+import { createDonation } from "../controllers/donationcontroller.js";
 
 const router = express.Router();
 
-router.post("/", donate);
+// POST donation
+router.post("/", createDonation);
 
 export default router;
